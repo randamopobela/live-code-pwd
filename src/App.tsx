@@ -1,42 +1,57 @@
-import { useState } from "react";
-import reactLogo from "./assets/react.svg";
-import viteLogo from "/vite.svg";
+import { useEffect, useState } from "react";
 import "./App.css";
 
 function App() {
-    const [count, setCount] = useState(0);
+    const [jumlahHuruf, setJumlahHuruf] = useState<Array<[string, number]>>([]);
+
+    const fetchAPI = async () => {
+        const response = await fetch(
+            "https://www.random.org/strings/?num=10&len=32&upperalpha=on&unique=off&format=plain "
+        );
+
+        const data = await response.text();
+        const stringData = data.trim().split("\n");
+
+        const hitungHuruf: any = {};
+        for (const str of stringData) {
+            for (const char of str) {
+                if (/[A-Z]/.test(char)) {
+                    hitungHuruf[char] = (hitungHuruf[char] || 0) + 1;
+                }
+            }
+        }
+
+        console.log(stringData);
+        const jumlahHuruf: any = Object.entries(hitungHuruf).sort(([a], [b]) =>
+            a.localeCompare(b)
+        );
+
+        setJumlahHuruf(jumlahHuruf);
+    };
+
+    useEffect(() => {
+        fetchAPI();
+    }, [0]);
 
     return (
-        <>
-            <div className="justify-center content-center flex bg-amber-300">
-                <a href="https://vite.dev" target="_blank">
-                    <img
-                        src={viteLogo}
-                        className="align-middle"
-                        alt="Vite logo"
-                    />
-                </a>
-                <a href="https://react.dev" target="_blank">
-                    <img
-                        src={reactLogo}
-                        className="logo react"
-                        alt="React logo"
-                    />
-                </a>
+        <div className="flex flex-col justify-center gap-2">
+            <h1 className="text-3xl font-bold">Hello Purwadhika Student !</h1>
+            <p>Result:</p>
+            <div>
+                <ol>
+                    {jumlahHuruf.map(([huruf, jumlah], index) => (
+                        <li
+                            key={huruf}
+                            style={{
+                                color: index % 2 === 1 ? "red" : "black",
+                            }}
+                        >
+                            {huruf} : {jumlah}
+                        </li>
+                    ))}
+                </ol>
             </div>
-            <h1>Vite + React</h1>
-            <div className="card">
-                <button onClick={() => setCount((count) => count + 1)}>
-                    count is {count}
-                </button>
-                <p>
-                    Edit <code>src/App.tsx</code> and save to test HMR
-                </p>
-            </div>
-            <p className="read-the-docs">
-                Click on the Vite and React logos to learn more
-            </p>
-        </>
+        </div>
     );
 }
 
